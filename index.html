@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hangi Sıfır Bir (01 Adana) Karakterisin?</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Oswald (Sinematik başlıklar için) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome İkonları -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Oswald', 'sans-serif'],
+                    },
+                    colors: {
+                        adana: {
+                            black: '#09090b',
+                            card: '#121216',
+                            border: '#27272a',
+                            crimson: '#991b1b',
+                            crimsonHover: '#b91c1c',
+                            amber: '#d97706',
+                            gold: '#f59e0b',
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.4s ease-out forwards',
+                        'slide-up': 'slideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #09090b;
+            background-image: 
+                radial-gradient(circle at 15% 10%, rgba(185, 28, 28, 0.16) 0%, transparent 45%),
+                radial-gradient(circle at 85% 90%, rgba(245, 158, 11, 0.12) 0%, transparent 45%);
+            background-attachment: fixed;
+            color: #f4f4f5;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* İnce film greni dokusu efekti */
+        .grain-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        .option-btn {
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .option-btn:hover {
+            transform: translateX(4px);
+            border-color: rgba(245, 158, 11, 0.5);
+            background-color: rgba(39, 39, 42, 0.85);
+        }
+        .option-btn:active {
+            transform: scale(0.99);
+        }
+        .option-btn.selected {
+            border-color: #f59e0b;
+            background: linear-gradient(90deg, rgba(185, 28, 28, 0.3) 0%, rgba(245, 158, 11, 0.15) 100%);
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.2);
+        }
+
+        /* Özel scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #09090b; }
+        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #b91c1c; }
+
+        .bar-fill {
+            transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Akordeon / Açılır panel geçişi */
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
+            opacity: 0;
+        }
+        .accordion-content.open {
+            max-height: 2400px;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between antialiased selection:bg-adana-crimsonHover selection:text-white">
+    <div class="grain-overlay"></div>
+
+    <!-- Üst Bilgi Çubuğu (Header) -->
+    <header class="w-full border-b border-adana-border/60 bg-adana-black/70 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="restartQuiz()">
+                <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-adana-crimsonHover to-adana-gold flex items-center justify-center shadow-lg shadow-red-950/50">
+                    <span class="font-display font-bold text-white text-lg tracking-wider">01</span>
+                </div>
+                <div>
+                    <span class="font-display font-bold text-base sm:text-lg tracking-wide text-white uppercase">Sıfır Bir</span>
+                    <span class="hidden sm:inline-block text-xs text-zinc-400 ml-2 border-l border-zinc-700 pl-2">Kişilik Testi</span>
+                </div>
+            </div>
+            <div class="text-xs font-medium px-3 py-1.5 rounded-full bg-zinc-900 border border-zinc-800 text-amber-400/90 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-adana-crimsonHover animate-pulse"></span>
+                <span>18 Soru • 11 Karakter</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Ana İçerik Alanı -->
+    <main class="flex-grow flex items-center justify-center px-4 sm:px-6 py-8 sm:py-12 relative z-10">
+        <div class="w-full max-w-2xl">
+
+            <!-- 1. BAŞLANGIÇ EKRANI (INTRO) -->
+            <section id="intro-screen" class="animate-slide-up">
+                <div class="bg-adana-card/90 backdrop-blur-sm border border-adana-border rounded-2xl p-6 sm:p-10 shadow-2xl shadow-black/80 relative overflow-hidden">
+                    <!-- Dekoratif Üst Çizgi -->
+                    <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-adana-crimsonHover via-adana-gold to-adana-crimsonHover"></div>
+                    
+                    <div class="text-center space-y-5">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-950/50 border border-red-900/60 text-red-300 text-xs font-semibold tracking-widest uppercase">
+                            <i class="fa-solid fa-fire text-amber-500"></i>
+                            Genişletilmiş Adana Ruhu Testi
+                        </div>
+
+                        <h1 class="font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white uppercase leading-tight">
+                            Hangi <span class="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-amber-400 to-amber-500">Sıfır Bir</span> Karakterisin?
+                        </h1>
+
+                        <p class="text-zinc-400 text-sm sm:text-base max-w-lg mx-auto leading-relaxed">
+                            Yeni bir ortamda nasıl davranırsın, kriz anında ilk ne yaparsın, güvenini nasıl verirsin? 
+                            18 doğal ve günlük soruyu yanıtla; Adana'nın efsanevi 11 karakterinden hangisine daha çok benzediğini öğren.
+                        </p>
+
+                        <!-- Karakter Önizleme Etiketleri (11 Karakter) -->
+                        <div class="flex flex-wrap justify-center gap-2 pt-2">
+                            <span class="px-3 py-1 rounded-lg bg-zinc-900/90 border border-zinc-800 text-xs text-zinc-300">Savaş</span>
+                            <span class="px-3 py-1 rounded-lg bg-zinc-900/90 border border-zinc-800 text-xs text-zinc-300">Cio</span>
+                            <span class="px-3 py-1 rounded-lg bg-zinc-900/90 border border-zinc-800 text-xs text-zinc-300">Özgür</span>
+                            <span class="px-3 py-1 rounded-lg bg-zinc-900/90 border border-zinc-800 text-xs text-zinc-300">Anafor</span>
+                            <span class="px-3 py-1 rounded-lg bg-zinc-900/90 border border-zinc-800 text-xs text-zinc-300">Cabbar</span>
+                            <span class="px-3 py-1 rounded-lg bg-zinc-900/90 border border-zinc-800 text-xs text-zinc-300">Burak</span>
+                            <span class="px-3 py-1 rounded-lg bg-zinc-900/90 border border-amber-500/40 text-xs text-amber-300">Cengo</span>
+                            <span class="px-3 py-1 rounded-lg bg-zinc-900/90 border border-zinc-800 text-xs text-zinc-300">Seyfi</span>
+                            <span class="px-3 py-1 rounded-lg bg-zinc-900/90 border border-zinc-800 text-xs text-zinc-300">Yahya</span>
+                            <span class="px-3 py-1 rounded-lg bg-zinc-900/90 border border-amber-500/40 text-xs text-amber-300">Tümer</span>
+                            <span class="px-3 py-1 rounded-lg bg-zinc-900/90 border border-amber-500/40 text-xs text-amber-300">Cihat</span>
+                        </div>
+
+                        <div class="pt-4">
+                            <button onclick="startQuiz()" class="group relative inline-flex items-center justify-center gap-3 w-full sm:w-auto px-10 py-4 rounded-xl bg-gradient-to-r from-adana-crimsonHover to-red-700 hover:from-red-700 hover:to-adana-amber text-white font-display text-xl tracking-wider uppercase shadow-lg shadow-red-950/60 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]">
+                                <span>Teste Başla</span>
+                                <i class="fa-solid fa-arrow-right transition-transform group-hover:translate-x-1"></i>
+                            </button>
+                        </div>
+
+                        <p class="text-[11px] text-zinc-500 pt-1">
+                            <i class="fa-regular fa-clock mr-1"></i> Ortalama tamamlanma süresi: ~3 dakika
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. TEST EKRANI (QUIZ) -->
+            <section id="quiz-screen" class="hidden">
+                <div class="bg-adana-card/90 backdrop-blur-sm border border-adana-border rounded-2xl p-5 sm:p-8 shadow-2xl shadow-black/80 relative overflow-hidden">
+                    <!-- İlerleme Çubuğu (Progress Bar) -->
+                    <div class="mb-6">
+                        <div class="flex items-center justify-between text-xs font-medium text-zinc-400 mb-2">
+                            <span id="question-counter" class="text-amber-400 font-semibold tracking-wide">Soru 1 / 18</span>
+                            <span id="progress-percent">0%</span>
+                        </div>
+                        <div class="w-full h-2 bg-zinc-900 rounded-full overflow-hidden border border-zinc-800">
+                            <div id="progress-bar" class="h-full bg-gradient-to-r from-adana-crimsonHover to-adana-gold rounded-full transition-all duration-500 ease-out" style="width: 5%;"></div>
+                        </div>
+                        <div class="w-full h-2 bg-zinc-900 rounded-full overflow-hidden border border-zinc-800">
+                            <div id="progress-bar" class="h-full bg-gradient-to-r from-adana-crimsonHover to-adana-gold rounded-full transition-all duration-500 ease-out" style="width: 7%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Soru Konteyneri -->
+                    <div id="question-container" class="animate-fade-in">
+                        <h2 id="question-text" class="text-xl sm:text-2xl font-semibold text-white leading-snug mb-6">
+                            Soru metni burada yüklenecek...
+                        </h2>
+
+                        <!-- Şıklar -->
+                        <div id="options-container" class="space-y-3">
+                            <!-- JavaScript ile dinamik doldurulacak -->
+                        </div>
+                    </div>
+
+                    <!-- Alt Kontroller (Geri Dön Butonu) -->
+                    <div class="flex items-center justify-between mt-7 pt-5 border-t border-zinc-800/80">
+                        <button id="prev-btn" onclick="prevQuestion()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium text-zinc-400 hover:text-white hover:bg-zinc-800/70 transition-colors disabled:opacity-30 disabled:pointer-events-none">
+                            <i class="fa-solid fa-chevron-left text-xs"></i>
+                            <span>Önceki Soru</span>
+                        </button>
+
+                        <span class="text-xs text-zinc-500 hidden sm:inline">Bir şık seçerek ilerleyin</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. SONUÇ EKRANI (RESULT) -->
+            <section id="result-screen" class="hidden animate-slide-up">
+                <div class="space-y-6">
+                    <!-- Ana Karakter Kartı -->
+                    <div class="bg-adana-card/95 backdrop-blur-sm border border-amber-500/30 rounded-2xl overflow-hidden shadow-2xl shadow-black/90 relative">
+                        <div class="h-2 bg-gradient-to-r from-adana-crimsonHover via-adana-gold to-adana-crimsonHover"></div>
+                        
+                        <div class="p-6 sm:p-9">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                                <div>
+                                    <span class="inline-block text-xs font-semibold uppercase tracking-widest text-amber-400 mb-1">
+                                        Eşleşen Karakterin
+                                    </span>
+                                    <h2 id="result-name" class="font-display text-4xl sm:text-5xl font-bold text-white uppercase tracking-wide">
+                                        Karakter Adı
+                                    </h2>
+                                    <p id="result-archetype" class="text-sm sm:text-base font-medium text-red-400 mt-1">
+                                        İkonik Unvan / Arketip
+                                    </p>
+                                </div>
+                                <div class="flex flex-col items-start sm:items-end justify-center bg-zinc-900/90 border border-zinc-800 rounded-xl px-5 py-3 shrink-0">
+                                    <span class="text-[11px] uppercase tracking-wider text-zinc-400">Uyum Oranı</span>
+                                    <span id="result-match-score" class="font-display text-3xl sm:text-4xl font-bold text-amber-400">%92</span>
+                                </div>
+                            </div>
+
+                            <!-- Karakteristik Söz / Alıntı -->
+                            <blockquote class="border-l-4 border-adana-crimsonHover bg-zinc-900/60 px-4 py-3 rounded-r-xl mb-6 italic text-zinc-200 text-sm sm:text-base">
+                                <i class="fa-solid fa-quote-left text-amber-500/60 mr-2"></i>
+                                <span id="result-quote">Karakteristik söz burada görünecek.</span>
+                            </blockquote>
+
+                            <!-- Detaylı Analiz -->
+                            <div class="space-y-4">
+                                <div>
+                                    <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2 flex items-center gap-2">
+                                        <i class="fa-solid fa-user-shield text-amber-500"></i> Kişilik Analizi
+                                    </h3>
+                                    <p id="result-description" class="text-zinc-300 text-sm sm:text-base leading-relaxed">
+                                        Analiz metni...
+                                    </p>
+                                </div>
+
+                                <!-- Güçlü Yönler -->
+                                <div class="pt-2">
+                                    <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2.5 flex items-center gap-2">
+                                        <i class="fa-solid fa-bolt text-amber-500"></i> Öne Çıkan Güçlü Yönlerin
+                                    </h3>
+                                    <div id="result-strengths" class="flex flex-wrap gap-2">
+                                        <!-- Dinamik etiketler -->
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Aksiyon Butonları -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-8 pt-6 border-t border-zinc-800">
+                                <button onclick="copyResult()" class="flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-zinc-950 font-semibold text-sm transition-all shadow-lg shadow-amber-950/30 active:scale-[0.98]">
+                                    <i class="fa-solid fa-share-nodes"></i>
+                                    <span>Sonucu Kopyala / Paylaş</span>
+                                </button>
+                                <button onclick="restartQuiz()" class="flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white font-semibold text-sm transition-all active:scale-[0.98]">
+                                    <i class="fa-solid fa-rotate-right"></i>
+                                    <span>Testi Tekrar Çöz</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tüm Karakterlerle Eşleşme Oranları (11 Karakter) -->
+                    <div class="bg-adana-card/90 backdrop-blur-sm border border-adana-border rounded-2xl p-6 sm:p-8 shadow-xl">
+                        <h3 class="font-display text-xl uppercase tracking-wide text-white mb-5 flex items-center gap-2.5">
+                            <i class="fa-solid fa-chart-simple text-adana-gold"></i>
+                            11 Karakterle Eşleşme Oranın
+                        </h3>
+                        <div id="breakdown-container" class="space-y-4">
+                            <!-- Bar grafikleri JS ile oluşturulacak -->
+                        </div>
+                    </div>
+
+                    <!-- Tüm Karakterler Profilleri (Açılır / Kapanır Bölüm) -->
+                    <div class="bg-adana-card/90 backdrop-blur-sm border border-adana-border rounded-2xl shadow-xl overflow-hidden">
+                        <button onclick="toggleAllCharacters()" class="w-full px-6 sm:px-8 py-5 flex items-center justify-between text-left hover:bg-zinc-800/40 transition-colors">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-lg bg-red-950/70 border border-red-900/60 flex items-center justify-center text-amber-400">
+                                    <i class="fa-solid fa-users text-sm"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-display text-lg sm:text-xl uppercase tracking-wide text-white">Tüm Karakterler</h3>
+                                    <p class="text-xs text-zinc-400">Testteki 11 karakterin kısa profillerini ve analizlerini incele</p>
+                                </div>
+                            </div>
+                            <i id="accordion-icon" class="fa-solid fa-chevron-down text-zinc-400 transition-transform duration-300"></i>
+                        </button>
+                        
+                        <div id="all-characters-panel" class="accordion-content border-t border-zinc-800/70">
+                            <div id="all-characters-grid" class="p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <!-- 9 karakterin kartları JS ile doldurulacak -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Bildirim Mesaj Kutusu (Toast - alert() yerine) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+        <div class="flex items-center gap-2.5 px-5 py-3 rounded-xl bg-zinc-900 border border-amber-500/60 text-white text-sm font-medium shadow-2xl shadow-black">
+            <i class="fa-solid fa-circle-check text-amber-400"></i>
+            <span id="toast-message">Sonuç panoya kopyalandı!</span>
+        </div>
+    </div>
+
+    <!-- Alt Bilgi (Footer) -->
+    <footer class="w-full py-6 text-center text-xs text-zinc-500 border-t border-zinc-900/80 relative z-10">
+        <p>Eğlence amaçlı hazırlanmış interaktif <span class="text-zinc-300 font-medium">Sıfır Bir (01 Adana)</span> kişilik testi • 11 Karakter Sürümü</p>
+    </footer>
+
+    <script>
+        // ==========================================
+        // 1. KARAKTER VERİTABANI (11 Ana Karakter)
+        // ==========================================
+        const characters = {
+            savas: {
+                id: 'savas',
+                name: 'Savaş',
+                archetype: 'Lider Ruhlu Stratejist',
+                quote: 'Öfke gelip geçicidir ama doğru hamle her zaman kalıcıdır.',
+                description: 'Doğal bir lidersin ve kriz anlarında soğukkanlılığını koruma yeteneğin çevrendekilere güven veriyor. Ani tepkiler vermek yerine büyük resmi görmeyi, mantıkla ve vicdanla hareket etmeyi tercih ediyorsun. Senin için adalet ve sevdiklerini korumak her şeyin üstünde gelir.',
+                strengths: ['Kriz Yönetimi', 'Soğukkanlılık', 'Koruyucu Liderlik'],
+                color: 'from-red-700 to-amber-500'
+            },
+            cio: {
+                id: 'cio',
+                name: 'Cio (Cihangir)',
+                archetype: 'Enerjik ve Sadık Savaşçı',
+                quote: 'Bizde rol olmaz, neysek oyuz. Sevdiklerimiz için gözümüzü kırpmadan yürürüz.',
+                description: 'Ortamın neşesi, enerjisi ve moral kaynağısın. İçi dışı bir, dobra ve samimi yapınla herkesin sevgisini kazanıyorsun. Normalde eğlenceli ve arkadaş canlısı olsan da haksızlığa uğradığında veya dostlarına bir zarar geldiğinde son derece cesur ve kararlı birine dönüşürsün.',
+                strengths: ['Sarsılmaz Sadakat', 'Yüksek Enerji', 'Dürüstlük'],
+                color: 'from-amber-600 to-yellow-400'
+            },
+            ozgur: {
+                id: 'ozgur',
+                name: 'Özgür',
+                archetype: 'Sağduyulu ve Analitik Akıl',
+                quote: 'Az konuş, çok gözlemle. Hamleni yapmadan önce üç adım sonrasını düşün.',
+                description: 'Gürültülü ortamlarda bile sakinliğini koruyan, olayları uzaktan ve derinlemesine analiz eden bir zihin yapına sahipsin. Aceleci kararlar vermez, her ihtimali değerlendirirsin. Temkinli ve planlı hareket ettiğin için arkadaş grubunun en güvenilir danışmanı sensin.',
+                strengths: ['Analitik Düşünce', 'Planlama Yeteneği', 'Sağduyu'],
+                color: 'from-zinc-500 to-amber-400'
+            },
+            anafor: {
+                id: 'anafor',
+                name: 'Anafor',
+                archetype: 'Hırslı ve Pratik Zeka',
+                quote: 'Hayatta bekleyen değil, fırsatı gören ve harekete geçen kazanır.',
+                description: 'Kıvrak bir zekaya ve yüksek bir rekabet ruhuna sahipsin. Şartlar ne olursa olsun çıkış yolu bulmayı, fırsatları herkesten önce fark etmeyi iyi bilirsin. Sert mizaçlı ve kararlı duruşun, hedeflerine ulaşmak için engelleri aşmanda en büyük gücün.',
+                strengths: ['Hızlı Düşünme', 'Yüksek Hırs', 'Dayanıklılık'],
+                color: 'from-red-800 to-red-500'
+            },
+            cabbar: {
+                id: 'cabbar',
+                name: 'Cabbar',
+                archetype: 'Eski Toprak ve Ağırbaşlı',
+                quote: 'Söz senettir. Tecrübe, her fırtınadan daha güçlüdür.',
+                description: 'Ağırbaşlı, saygılı ve geleneksel değerlere bağlı bir karakterin var. Çevrendeki insanlar tecrübene ve duruşuna büyük saygı duyar. Kolay kolay çizgini bozmaz, gereksiz tartışmalara girmezsin; ama konuştuğunda herkes pürdikkat seni dinler.',
+                strengths: ['Ağırbaşlılık', 'Tecrübe', 'Sözünün Eri Olma'],
+                color: 'from-stone-600 to-amber-600'
+            },
+            burak: {
+                id: 'burak',
+                name: 'Burak',
+                archetype: 'Gözü Kara ve Sakin Destekçi',
+                quote: 'Kardeşlik lafla değil, zor günde omuz omuza sessizce durmakla belli olur.',
+                description: 'Dengeli, güvenilir ve gerektiğinde gözü kara bir yapın var. Gereksiz şovdan kaçınır, ortalığı yumuşatan ve ekibin sırtını yasladığı o sağlam omuz olursun. Ancak sevdiklerine veya kırmızı çizgilerine dokunulduğunda en kararlı ve fedakar halin ortaya çıkar.',
+                strengths: ['Sarsılmaz Güven', 'Dengeli Duruş', 'Fedakarlık'],
+                color: 'from-red-600 to-orange-500'
+            },
+            cengo: {
+                id: 'cengo',
+                name: 'Cengo',
+                archetype: 'Deli Dolu Sadık Sağ Kol',
+                quote: 'Bizde geri vites yok, kardeşim neredeyse ben de tam oradayım!',
+                description: 'Fevri ama yüreği tertemiz, inatçı, heyecanlı ve ekibine sonsuz bağlı bir karaktersin. Bazen olaylara hiç düşünmeden atlıyor olsan da dostunu asla yarı yolda bırakmazsın. Yüksek enerjin ve gözü karalığınla girdiğin her ortamda varlığını hemen hissettirirsin.',
+                strengths: ['Gözü Kara', 'Tam Bir Dost', 'Enerjik'],
+                color: 'from-orange-500 to-amber-500'
+            },
+            seyfi: {
+                id: 'seyfi',
+                name: 'Seyfi',
+                archetype: 'Hızlı, Fevri ve Gözü Kara',
+                quote: 'Bekleyerek vakit kaybedilmez; hayat hızlıdır, sen daha hızlı olacaksın.',
+                description: 'Hareketli, fevri, yüksek adrenalinli ve gözü kara bir ruhun var. Çevrenin hızına herkesten önce ayak uydurur, ekibe büyük bir enerji ve dinamizm katarsın. Bazen öfken çabuk parlasa da cesaretin ve hızlı reflekslerinle her zaman en ön safta yer alırsın.',
+                strengths: ['Hızlı Refleks', 'Korkusuz Cesaret', 'Yüksek Dinamizm'],
+                color: 'from-orange-600 to-red-600'
+            },
+            yahya: {
+                id: 'yahya',
+                name: 'Yahya',
+                archetype: 'Tutarlı ve Prensip Sahibi',
+                quote: 'Doğru neyse eğilip bükülmeden onu söylerim, çizgim baştan bellidir.',
+                description: 'Tutarlı, ilkeli ve net bir mizaca sahipsin. Sözünü kimseden esirgemez, eğilip bükülmeden doğrudan gerçeği savunursun. Duruşundaki açıklık ve sağlamlık seni çevrende doğal olarak saygı uyandıran, çizgisi net bir figür haline getirir.',
+                strengths: ['Net Prensipler', 'Açık Sözlülük', 'Saygın Otorite'],
+                color: 'from-amber-700 to-stone-500'
+            },
+            tumer: {
+                id: 'tumer',
+                name: 'Tümer',
+                archetype: 'Ağırbaşlı Dengeleyici',
+                quote: 'Her şeye yükselmek gerekmez; zamanı geldiğinde bir bakışın yeter.',
+                description: 'Kolay kolay yükselmez, sabırlı ve eski usul bir ağırlıkla hareket edersin. Ortam gerildiğinde sesini yükseltmeden dengeyi kurmayı iyi bilirsin. Ancak sabrın taştığında veya sınırların aşıldığında ağırlığını öyle bir koyarsın ki kimse itiraz edemez.',
+                strengths: ['Sabır', 'Denge Kurma', 'Ağır Duruş'],
+                color: 'from-stone-700 to-red-800'
+            },
+            cihat: {
+                id: 'cihat',
+                name: 'Cihat',
+                archetype: 'Atik ve Kıvrak Zeka',
+                quote: 'Ortamı bir saniyede okuyamazsan geride kalırsın, gözün hep açık olacak.',
+                description: 'Sokak zekan çok yüksek, atik ve pratik düşünen birisin. Girdiğin her ortamı saniyeler içinde okur, kimin ne düşündüğünü herkesten önce fark edersin. Çevrene karşı hep tetikte, kıvrak ve çözüm odaklı olduğun için zor durumlardan ustalıkla sıyrılırsın.',
+                strengths: ['Ortam Okuma', 'Atiklik', 'Pratik Çözüm'],
+                color: 'from-amber-500 to-red-600'
+            }
+        };
+
+        // ==========================================
+        // 2. SORU HAVUZU (18 Genel ve Doğal Türkçe Soru)
+        // ==========================================
+        const questions = [
+            {
+                text: "Hiç tanımadığın insanların olduğu kalabalık bir ortama girdin. İlk 15 dakikan nasıl geçer?",
+                options: [
+                    { text: "Köşede sakin bir yer bulur, ortamı ve kimin kiminle yakın olduğunu sessizce izlerim.", scores: { ozgur: 3, tumer: 1 } },
+                    { text: "İki dakika içinde birileriyle muhabbet açar, havayı hemen ısıtırım.", scores: { cio: 3, seyfi: 1, burak: 1, cengo: 2 } },
+                    { text: "Çevreyi hızlıca tarar, ortamın nabzını tutup enerjisine göre hemen uyum sağlarım.", scores: { cihat: 3, anafor: 2 } },
+                    { text: "Gereksiz sohbete girmem, ağırbaşlı bir şekilde kendi yerimde durup zamanı beklerim.", scores: { tumer: 3, cabbar: 2, yahya: 1 } }
+                ]
+            },
+            {
+                text: "Çok yoğun ve stresli bir günün ardından kafanı dağıtmak için ne yaparsın?",
+                options: [
+                    { text: "Yakın arkadaşlarımla oturur, gülüp şakalaşarak günün yorgunluğunu atarım.", scores: { cio: 3, burak: 2, cengo: 2 } },
+                    { text: "Tek başıma yürüyüşe çıkar ya da sessizce oturup ertesi günü planlarım.", scores: { ozgur: 3, savas: 1 } },
+                    { text: "Evde durmak bana göre değil, dışarı çıkar hareketli bir şeyler yaparım.", scores: { seyfi: 3, cihat: 2, cengo: 2 } },
+                    { text: "Sakin bir çay demler, sessizce oturup yorgunluğumu atarım.", scores: { cabbar: 3, tumer: 2, yahya: 1 } }
+                ]
+            },
+            {
+                text: "Arkadaş grubunda iki kişi arasında ciddi bir yanlış anlaşılma oldu. Senin tavrın ne olur?",
+                options: [
+                    { text: "İkisini de ayrı ayrı dinler, olayın aslını anlayıp arayı düzeltmeye çalışırım.", scores: { savas: 3, burak: 2 } },
+                    { text: "Karışmamaya çalışırım ama çok uzarsa ağırlığımı koyup konuyu kapatırım.", scores: { tumer: 3, cabbar: 2 } },
+                    { text: "Lafı dolandırmadan kimin nerede hata yaptığını açık açık söylerim.", scores: { yahya: 3, cio: 2, cengo: 1 } },
+                    { text: "Biraz kenarda durup kimin nasıl tepki verdiğini gözlemler, ona göre konuşurum.", scores: { cihat: 1, ozgur: 2 } }
+                ]
+            },
+            {
+                text: "Yeni tanıştığın birine tam anlamıyla güvenmen için ne olması gerekir?",
+                options: [
+                    { text: "Zor bir anda yanımdan ayrılmayıp gerçekten destek olduğunu görmek.", scores: { burak: 3, savas: 2, cio: 1, cengo: 2 } },
+                    { text: "Sözlerinin ve davranışlarının her ortamda tutarlı olduğunu görmek.", scores: { yahya: 3, tumer: 1, ozgur: 1 } },
+                    { text: "Zaman içinde farklı durumlardaki tepkilerini gözlemlemek, acele etmem.", scores: { cabbar: 2, ozgur: 2 } },
+                    { text: "Gözlerinin içine baktığımda ve konuşma tarzından niyetini zaten hemen anlarım.", scores: { cihat: 3, anafor: 2 } }
+                ]
+            },
+            {
+                text: "Bir işte veya projede beklenmedik büyük bir hata yaptığını fark ettin. İlk tepkin ne olur?",
+                options: [
+                    { text: "Hemen panik yapmadan neyin ters gittiğini bulur, mantıklı bir çözüm yolu çizerim.", scores: { savas: 3, ozgur: 2 } },
+                    { text: "Hiç saklamam, hatamı açıkça kabul eder ve sorumluluğunu üstlenirim.", scores: { yahya: 3, cabbar: 2, burak: 1 } },
+                    { text: "Kimse fark etmeden kıvrak bir hamleyle durumu toparlamanın yolunu ararım.", scores: { cihat: 3, anafor: 2 } },
+                    { text: "Hızlıca harekete geçip zararı büyümeden anında müdahale ederim.", scores: { seyfi: 3, cio: 1, cengo: 2 } }
+                ]
+            },
+            {
+                text: "Biri senin hakkında gerçeği yansıtmayan bir şey söylemiş. Nasıl karşılık verirsin?",
+                options: [
+                    { text: "Hiç beklemem, gidip yüzüne karşı açık açık sorarım.", scores: { cio: 3, seyfi: 2, yahya: 1, cengo: 3 } },
+                    { text: "Tepki verip kendimi yormam, zamanla herkes gerçeği zaten görür.", scores: { tumer: 3, cabbar: 2 } },
+                    { text: "Sakin kalırım, bu bilginin kimin işine yaradığını ve nereden çıktığını araştırırım.", scores: { ozgur: 2, cihat: 2 } },
+                    { text: "Cevabımı herkesin içinde değil, doğru zamanda ve en net şekilde veririm.", scores: { savas: 3, anafor: 1 } }
+                ]
+            },
+            {
+                text: "Önüne normalde pek yanaşmayacağın ama getirisi yüksek bir fırsat çıktı. Ne yaparsın?",
+                options: [
+                    { text: "Hızlıca değerlendirir, fırsatı kaçırmamak için şansımı denerim.", scores: { anafor: 3, seyfi: 2, cihat: 1, cengo: 2 } },
+                    { text: "Tüm riskleri ve olası sonuçları en ince ayrıntısına kadar hesaplamadan adım atmam.", scores: { ozgur: 3 } },
+                    { text: "İçime siniyorsa ve güvendiğim insanlar da benimleyse tereddüt etmem.", scores: { burak: 3, savas: 2, cengo: 1 } },
+                    { text: "Sabırlı davranır, acele etmeden etrafımdaki dengelerin oturmasını beklerim.", scores: { tumer: 3, cabbar: 2 } }
+                ]
+            },
+            {
+                text: "Arkadaşların seni en çok hangi özelliğinle över?",
+                options: [
+                    { text: "Ne olursa olsun ortamı neşelendirmen ve içtenliğinle.", scores: { cio: 3, seyfi: 1, cengo: 2 } },
+                    { text: "En karışık anlarda bile soğukkanlı kalıp yol göstermenle.", scores: { savas: 3 } },
+                    { text: "Çok çabuk çözüm üretmen ve hiçbir şeyi gözden kaçırmamanla.", scores: { cihat: 3, anafor: 2, ozgur: 1 } },
+                    { text: "Duruşunun sağlamlığı, sabrın ve kolay kolay sarsılmamanla.", scores: { tumer: 3, cabbar: 2, burak: 1 } }
+                ]
+            },
+            {
+                text: "Bir tartışmada karşı taraf sesini yükseltmeye başladı. Senin refleksin ne olur?",
+                options: [
+                    { text: "Ben de hemen yükselirim, geri adım atmak huyum değildir.", scores: { seyfi: 3, cio: 2, cengo: 3 } },
+                    { text: "Bilerek daha alçak ve sakin bir sesle konuşur, karşı tarafı dengelerim.", scores: { tumer: 3, savas: 2 } },
+                    { text: "Hiç etkilenmem, karşımdakinin açığını kollayıp tek cümleyle konuyu bitiririm.", scores: { yahya: 3 } },
+                    { text: "Ortamın gerilmemesi için araya girip tansiyonu düşürmeye çalışırım.", scores: { burak: 3, cabbar: 2 } }
+                ]
+            },
+            {
+                text: "Önemli bir konuda karar vermen gerekiyor ama süren çok kısıtlı. Nasıl hareket edersin?",
+                options: [
+                    { text: "İçgüdülerime ve tecrübeme güvenir, hiç tereddüt etmeden kararı veririm.", scores: { cihat: 3, seyfi: 2, cengo: 2 } },
+                    { text: "Hızlıca en pratik ve beni en az yıpratacak seçeneği seçerim.", scores: { anafor: 3 } },
+                    { text: "O an kimin zarar görmeyeceğine ve neyin doğru olduğuna bakıp karar veririm.", scores: { savas: 3, yahya: 2, burak: 1 } },
+                    { text: "Aceleyle yanlış yapmaktansa gerekirse birkaç dakika daha düşünüp en mantıklısını seçerim.", scores: { ozgur: 3, tumer: 2, cabbar: 1 } }
+                ]
+            },
+            {
+                text: "Birine bir konuda yardım etmek istedin ama o kişi bunu istemediğini söyledi. Ne yaparsın?",
+                options: [
+                    { text: "Üstelemem ama uzaktan göz kulak olmaya devam ederim.", scores: { burak: 3, tumer: 2, savas: 1 } },
+                    { text: "İyi niyetle ısrar eder, tek başına bırakmak istemem.", scores: { cio: 3, seyfi: 1, cengo: 3 } },
+                    { text: "Kendi tercihi der geçerim ama ihtiyacı olduğunda yine kapım açıktır.", scores: { cabbar: 3, yahya: 2 } },
+                    { text: "Neden istemediğini anlamaya çalışır, arkasında başka bir sebep var mı diye bakarım.", scores: { ozgur: 3, cihat: 2 } }
+                ]
+            },
+            {
+                text: "Hafta sonu hiçbir planın yok. Sana en cazip gelen seçenek hangisi olur?",
+                options: [
+                    { text: "Dışarı çıkıp spontane takılmak, nereye gidersek orada eğlenmek.", scores: { seyfi: 3, cio: 2, cengo: 3 } },
+                    { text: "Sessiz ve huzurlu bir yerde kafa dinlemek, kalabalıktan uzak kalmak.", scores: { tumer: 3, ozgur: 2, cabbar: 1 } },
+                    { text: "Yeni yerler görmek, yeni insanlarla tanışıp farklı fırsatlar yakalamak.", scores: { anafor: 3, cihat: 2 } },
+                    { text: "Aile ya da en yakın birkaç dostla uzun ve samimi bir sohbet etmek.", scores: { burak: 3, savas: 2, yahya: 1 } }
+                ]
+            },
+            {
+                text: "İnsanlarla ilişkilerinde seni en çok yoran şey nedir?",
+                options: [
+                    { text: "İnsanların söyledikleriyle yaptıklarının birbirini tutmaması.", scores: { yahya: 3, savas: 2 } },
+                    { text: "Her şeye çok yavaş ve kararsız tepki veren insanlar.", scores: { seyfi: 3, cihat: 2, anafor: 1, cengo: 2 } },
+                    { text: "Gereksiz yere büyütülen olaylar ve boş yere gerilen ortamlar.", scores: { tumer: 3, burak: 2, cabbar: 1 } },
+                    { text: "Plan yapmadan, sonucunu düşünmeden hareket edilmesi.", scores: { ozgur: 3 } }
+                ]
+            },
+            {
+                text: "Bir arkadaş grubuyla birlikte ortak bir şey yapacaksınız. İlk neye dikkat edersin?",
+                options: [
+                    { text: "Herkesin keyfinin yerinde olmasına ve ortamın uyumuna.", scores: { cio: 3, burak: 2, cengo: 1 } },
+                    { text: "İşin aksamaması için kimin ne yapacağının netleşmesine.", scores: { ozgur: 3, yahya: 2, savas: 1 } },
+                    { text: "Olası aksiliklere karşı hızlı bir B planının hazır olmasına.", scores: { cihat: 3, anafor: 2 } },
+                    { text: "Büyük sözler verilmeden, herkesin sözünün arkasında durmasına.", scores: { cabbar: 3, tumer: 2 } }
+                ]
+            },
+            {
+                text: "Hayatında büyük bir değişiklik yapman gerekiyor. Bu süreci nasıl yönetirsin?",
+                options: [
+                    { text: "Cesurca karar verir, çok düşünmeden yeni sayfayı hemen açarım.", scores: { seyfi: 3, anafor: 2, cengo: 2 } },
+                    { text: "Sabırla hazırlanır, tüm taşların yerine oturmasını beklerim.", scores: { tumer: 2, ozgur: 2 } },
+                    { text: "Güvendiğim büyüklerimle ve yakın dostlarımla konuşup fikir alırım.", scores: { cabbar: 3, burak: 2, savas: 1 } },
+                    { text: "Değişikliğin bana gerçekten ne kazandıracağını net olarak tartar, ona göre yürürüm.", scores: { cihat: 3, yahya: 1 } }
+                ]
+            },
+            {
+                text: "Bir sohbet sırasında karşındakinin senden bir şey gizlediğini hissettin. Ne yaparsın?",
+                options: [
+                    { text: "Hemen üstüne gitmem ama konuyu yavaş yavaş oraya getirip ağzını ararım.", scores: { cihat: 3 } },
+                    { text: "Hiç dolandırmam, 'Bir sıkıntı mı var, açık söyle' diye direkt sorarım.", scores: { cio: 3, yahya: 2, seyfi: 1, cengo: 2 } },
+                    { text: "Üstelemem; bana güvenip anlatmak istediğinde zaten kendisi söyler.", scores: { tumer: 3, burak: 2, cabbar: 1 } },
+                    { text: "Sözlerine değil hareketlerine dikkat eder, sessizce durumu takip ederim.", scores: { ozgur: 3, savas: 2 } }
+                ]
+            },
+            {
+                text: "Sence insanın hayattaki en büyük avantajı nedir?",
+                options: [
+                    { text: "Çabuk adapte olabilmek ve ortamı herkesten önce okuyabilmek.", scores: { cihat: 3, anafor: 2 } },
+                    { text: "Sabırlı olmak ve ne zaman susup ne zaman konuşacağını bilmek.", scores: { tumer: 3, cabbar: 2 } },
+                    { text: "Ne olursa olsun sevdiklerinin arkasında sağlam durabilmek.", scores: { burak: 3, savas: 2, cio: 1, cengo: 2 } },
+                    { text: "Soğukkanlı kalabilmek ve duygulara kapılmadan mantıkla düşünebilmek.", scores: { ozgur: 3, yahya: 2 } }
+                ]
+            },
+            {
+                text: "Son soru: Seni yakından tanıyan biri tek bir cümleyle anlatacak olsa hangisini söylerdi?",
+                options: [
+                    { text: "Neşesi ve samimiyetiyle girdiği her yere renk katan, yürekli biridir.", scores: { cio: 3, burak: 1, cengo: 3 } },
+                    { text: "Kolay kolay sinirlenmez ama ağırlığını koyduğunda herkes susar.", scores: { tumer: 3, cabbar: 2, savas: 1 } },
+                    { text: "Gözünden hiçbir şey kaçmaz, pratik zekasıyla her durumdan çıkar.", scores: { cihat: 3, anafor: 2 } },
+                    { text: "Çizgisi bellidir, kolay kolay eğilip bükülmez ve hep net konuşur.", scores: { yahya: 3, ozgur: 1, seyfi: 1 } }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // 3. UYGULAMA DURUMU (STATE)
+        // ==========================================
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+        let finalWinningCharacter = null;
+        let finalMatchPercent = 0;
+        let isAllCharsOpen = false;
+
+        // DOM Elemanları
+        const introScreen = document.getElementById('intro-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const questionCounter = document.getElementById('question-counter');
+        const progressPercent = document.getElementById('progress-percent');
+        const progressBar = document.getElementById('progress-bar');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const questionContainer = document.getElementById('question-container');
+        const prevBtn = document.getElementById('prev-btn');
+
+        // ==========================================
+        // 4. FONKSİYONLAR
+        // ==========================================
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            userAnswers = new Array(questions.length).fill(null);
+            isAllCharsOpen = false;
+            document.getElementById('all-characters-panel').classList.remove('open');
+            document.getElementById('accordion-icon').style.transform = 'rotate(0deg)';
+            
+            introScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            renderQuestion();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderQuestion() {
+            const q = questions[currentQuestionIndex];
+            const total = questions.length;
+            const currentNum = currentQuestionIndex + 1;
+            const percent = Math.round(((currentQuestionIndex) / total) * 100);
+
+            // İlerleme çubuğu güncelleme
+            questionCounter.textContent = `Soru ${currentNum} / ${total}`;
+            progressPercent.textContent = `${percent}%`;
+            progressBar.style.width = `${Math.max(percent, 5)}%`;
+
+            // Geri dön butonu durumu
+            prevBtn.disabled = currentQuestionIndex === 0;
+
+            // Animasyonu yeniden tetikle
+            questionContainer.classList.remove('animate-fade-in');
+            void questionContainer.offsetWidth; // reflow
+            questionContainer.classList.add('animate-fade-in');
+
+            // Soru metni
+            questionText.textContent = q.text;
+
+            // Şıkları oluştur
+            const letters = ['A', 'B', 'C', 'D'];
+            optionsContainer.innerHTML = '';
+
+            q.options.forEach((opt, idx) => {
+                const isSelected = userAnswers[currentQuestionIndex] === idx;
+                const btn = document.createElement('button');
+                btn.className = `option-btn w-full text-left p-4 rounded-xl border bg-zinc-900/70 flex items-start gap-3.5 cursor-pointer ${
+                    isSelected ? 'selected border-amber-500' : 'border-zinc-800 hover:border-zinc-600'
+                }`;
+                btn.innerHTML = `
+                    <span class="w-7 h-7 rounded-lg shrink-0 flex items-center justify-center text-xs font-bold border ${
+                        isSelected 
+                            ? 'bg-amber-500 text-zinc-950 border-amber-400' 
+                            : 'bg-zinc-800 text-zinc-300 border-zinc-700'
+                    }">
+                        ${letters[idx]}
+                    </span>
+                    <span class="text-sm sm:text-base text-zinc-200 leading-snug pt-0.5">${opt.text}</span>
+                `;
+                btn.onclick = () => selectOption(idx);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectOption(optionIdx) {
+            userAnswers[currentQuestionIndex] = optionIdx;
+
+            // Seçilen şıkka görsel vurgu yap
+            const allBtns = optionsContainer.querySelectorAll('button');
+            allBtns.forEach((b, i) => {
+                if (i === optionIdx) {
+                    b.classList.add('selected', 'border-amber-500');
+                    const badge = b.querySelector('span:first-child');
+                    if (badge) {
+                        badge.className = 'w-7 h-7 rounded-lg shrink-0 flex items-center justify-center text-xs font-bold border bg-amber-500 text-zinc-950 border-amber-400';
+                    }
+                } else {
+                    b.classList.remove('selected', 'border-amber-500');
+                }
+            });
+
+            // Kısa bir gecikmeyle yumuşak geçiş
+            setTimeout(() => {
+                if (currentQuestionIndex < questions.length - 1) {
+                    currentQuestionIndex++;
+                    renderQuestion();
+                } else {
+                    progressBar.style.width = '100%';
+                    progressPercent.textContent = '100%';
+                    showResults();
+                }
+            }, 220);
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderQuestion();
+            }
+        }
+
+        function showResults() {
+            // 1. Puanları hesapla (11 Karakter)
+            const scores = { 
+                savas: 0, cio: 0, ozgur: 0, anafor: 0, cabbar: 0, 
+                burak: 0, cengo: 0, seyfi: 0, yahya: 0, tumer: 0, cihat: 0
+            };
+
+            userAnswers.forEach((ansIdx, qIdx) => {
+                if (ansIdx !== null) {
+                    const selectedScores = questions[qIdx].options[ansIdx].scores;
+                    for (const [charKey, pts] of Object.entries(selectedScores)) {
+                        if (scores.hasOwnProperty(charKey)) {
+                            scores[charKey] += pts;
+                        }
+                    }
+                }
+            });
+
+            // 2. Yüzdelik hesaplama
+            const scoreValues = Object.values(scores);
+            const totalScore = scoreValues.reduce((a, b) => a + b, 0) || 1;
+            const maxRawScore = Math.max(...scoreValues);
+
+            // Sıralı karakter listesi
+            const ranked = Object.keys(characters).map(key => {
+                const rawRatio = maxRawScore > 0 ? (scores[key] / maxRawScore) : 0;
+                const displayPercent = Math.max(10, Math.min(97, Math.round(rawRatio * 88 + (scores[key] / totalScore) * 24)));
+                return {
+                    ...characters[key],
+                    rawScore: scores[key],
+                    percent: scores[key] === 0 ? 6 : displayPercent
+                };
+            }).sort((a, b) => b.rawScore - a.rawScore || b.percent - a.percent);
+
+            const winner = ranked[0];
+            finalWinningCharacter = winner;
+            finalMatchPercent = winner.percent;
+
+            // 3. DOM'u güncelle
+            document.getElementById('result-name').textContent = winner.name;
+            document.getElementById('result-archetype').textContent = winner.archetype;
+            document.getElementById('result-match-score').textContent = `%${winner.percent}`;
+            document.getElementById('result-quote').textContent = winner.quote;
+            document.getElementById('result-description').textContent = winner.description;
+
+            // Güçlü yönler etiketleri
+            const strengthsEl = document.getElementById('result-strengths');
+            strengthsEl.innerHTML = winner.strengths.map(s => `
+                <span class="px-3 py-1.5 rounded-lg bg-zinc-900 border border-amber-500/30 text-amber-300 text-xs font-medium">
+                    ${s}
+                </span>
+            `).join('');
+
+            // 11 karakterle eşleşme bar grafikleri
+            const breakdownEl = document.getElementById('breakdown-container');
+            breakdownEl.innerHTML = ranked.map((c, idx) => `
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between text-xs sm:text-sm">
+                        <div class="flex items-center gap-2">
+                            <span class="font-semibold ${idx === 0 ? 'text-amber-400' : 'text-zinc-200'}">${c.name}</span>
+                            ${idx === 0 ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-medium">En Yüksek</span>' : ''}
+                        </div>
+                        <span class="font-display font-semibold ${idx === 0 ? 'text-amber-400' : 'text-zinc-400'}">%${c.percent}</span>
+                    </div>
+                    <div class="w-full h-3 bg-zinc-900 rounded-full overflow-hidden border border-zinc-800">
+                        <div class="bar-fill h-full rounded-full bg-gradient-to-r ${c.color}" data-width="${c.percent}%" style="width: 0%;"></div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Tüm Karakterler Rehberi kartlarını doldur
+            const allCharsGrid = document.getElementById('all-characters-grid');
+            allCharsGrid.innerHTML = ranked.map((c, idx) => `
+                <div class="p-4 rounded-xl bg-zinc-900/75 border ${idx === 0 ? 'border-amber-500/50' : 'border-zinc-800'} flex flex-col justify-between space-y-2.5">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <h4 class="font-display text-lg font-bold text-white uppercase tracking-wide">${c.name}</h4>
+                            <span class="text-xs font-display font-semibold px-2 py-0.5 rounded bg-zinc-800 text-amber-400">%${c.percent}</span>
+                        </div>
+                        <p class="text-xs font-medium text-red-400 mb-2">${c.archetype}</p>
+                        <p class="text-xs text-zinc-400 leading-relaxed">${c.description}</p>
+                    </div>
+                    <p class="text-[11px] italic text-zinc-500 border-t border-zinc-800/80 pt-2">
+                        "${c.quote}"
+                    </p>
+                </div>
+            `).join('');
+
+            // Ekran geçişi
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Bar animasyonlarını tetikle
+            setTimeout(() => {
+                document.querySelectorAll('.bar-fill').forEach(bar => {
+                    bar.style.width = bar.getAttribute('data-width');
+                });
+            }, 120);
+        }
+
+        function toggleAllCharacters() {
+            const panel = document.getElementById('all-characters-panel');
+            const icon = document.getElementById('accordion-icon');
+            isAllCharsOpen = !isAllCharsOpen;
+
+            if (isAllCharsOpen) {
+                panel.classList.add('open');
+                icon.style.transform = 'rotate(180deg)';
+            } else {
+                panel.classList.remove('open');
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        function copyResult() {
+            if (!finalWinningCharacter) return;
+            const textToCopy = `Hangi Sıfır Bir (01 Adana) Karakterisin? (11 Karakter Sürümü) Testini çözdüm!\nBenim sonucum: ${finalWinningCharacter.name} (%${finalMatchPercent} Uyum) - ${finalWinningCharacter.archetype}\n"${finalWinningCharacter.quote}"`;
+
+            // Güvenli kopyalama (iFrame uyumlu execCommand fallback)
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = textToCopy;
+            tempTextArea.style.position = 'fixed';
+            tempTextArea.style.opacity = '0';
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+
+            try {
+                document.execCommand('copy');
+                showToast('Sonuç panoya kopyalandı! Arkadaşlarınla paylaşabilirsin.');
+            } catch (err) {
+                showToast('Kopyalama sırasında bir hata oluştu.');
+            } finally {
+                document.body.removeChild(tempTextArea);
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2800);
+        }
+
+        function restartQuiz() {
+            resultScreen.classList.add('hidden');
+            quizScreen.classList.add('hidden');
+            introScreen.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
