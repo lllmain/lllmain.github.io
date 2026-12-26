@@ -1,2 +1,3 @@
 # efelikalpak-source.github.io
-01 karakterleri kişilik testi 18 soruluk
+18 soruluk 01 karakterleri kişilik testi
+*Bu test tamamen eğlence ve mizah amaçlıdır.
